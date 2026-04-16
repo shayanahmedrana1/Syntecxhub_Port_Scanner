@@ -1,0 +1,65 @@
+import socket
+import threading
+from datetime import datetime
+
+# Function to scan a specific port
+def scan_port(host, port, results):
+    try:
+        # Create a TCP socket [cite: 28]
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1)  # Set timeout to 1 second
+        
+        # Attempt to connect to the port
+        result = s.connect_ex((host, port))
+        
+        if result == 0:
+            output = f"Port {port}: Open"
+            results.append(output)
+            print(f"[+] {output}")
+        else:
+            # You can log closed ports here if needed
+            pass
+            
+        s.close()
+    except Exception as e:
+        # Handle exceptions during the scan [cite: 31]
+        results.append(f"Port {port}: Error ({e})")
+
+def main():
+    # Input target host and port range [cite: 30]
+    target = input("Enter Target IP or Host (e.g., 127.0.0.1): ")
+    try:
+        start_port = int(input("Enter starting port: "))
+        end_port = int(input("Enter ending port: "))
+    except ValueError:
+        print("Invalid input. Please enter numeric port values.")
+        return
+
+    print(f"\nScanning target: {target}")
+    print(f"Scan started at: {datetime.now()}\n")
+
+    threads = []
+    results = []
+
+    # Implementing concurrency using threads for faster scanning [cite: 29]
+    for port in range(start_port, end_port + 1):
+        t = threading.Thread(target=scan_port, args=(target, port, results))
+        threads.append(t)
+        t.start()
+
+    # Wait for all threads to finish
+    for t in threads:
+        t.join()
+
+    # Log results to a file [cite: 31]
+    with open("scan_results.log", "w") as f:
+        f.write(f"Scan Report for {target}\n")
+        f.write(f"Date: {datetime.now()}\n")
+        f.write("-" * 30 + "\n")
+        for res in results:
+            f.write(res + "\n")
+    
+    print(f"\nScan complete. Results have been logged to 'scan_results.log'.")
+
+if __name__ == "__main__":
+    main()
